@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>نبض — نظام إدارة المستشفيات | Nabdh Hospital ERP</title>
+<meta name="description" content="Nabdh Hospital ERP — a fictional hospital ERP portfolio project built with C# / ASP.NET Core." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#070d18; --ink-2:#0b1424; --panel:#0e1a2e; --panel-2:#12233d;
+    --line:rgba(148,197,255,.14); --line-strong:rgba(148,197,255,.26);
+    --teal:#2dd4bf; --teal-deep:#0d9488; --gold:#c9a227; --gold-soft:#e6c65c;
+    --text:#eef4fb; --muted:#9db4cc; --faint:#6e87a3;
+    --amber:#f5b544; --rose:#fb7185; --slate:#7d93ad;
+    --radius:18px; --radius-sm:12px;
+    --shadow:0 18px 44px rgba(0,0,0,.42);
+    --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    --font-en:"Inter","IBM Plex Sans Arabic","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font); color:var(--text); line-height:1.75;
+    background:
+      radial-gradient(1100px 520px at 85% -10%, rgba(45,212,191,.16), transparent 60%),
+      radial-gradient(900px 480px at 8% 0%, rgba(201,162,39,.10), transparent 55%),
+      linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 46%, var(--ink) 100%);
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  a{color:inherit;text-decoration:none}
+  .en{font-family:var(--font-en);direction:ltr;unicode-bidi:embed}
+
+  /* ---------- top bar ---------- */
+  header.topbar{
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+    background:rgba(7,13,24,.78);border-bottom:1px solid var(--line);
+  }
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(145deg,#0f2c33,#0a1a2c);
+    border:1px solid rgba(45,212,191,.45);box-shadow:0 0 0 4px rgba(45,212,191,.08), var(--shadow);
+  }
+  .brand-name{font-size:1.45rem;font-weight:700;line-height:1.15}
+  .brand-name small{display:block;font-size:.68rem;font-weight:600;letter-spacing:.22em;color:var(--gold-soft);font-family:var(--font-en)}
+  .top-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    font-weight:600;font-size:.95rem;border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.03);transition:.2s;
+  }
+  .btn:hover{transform:translateY(-1px);border-color:rgba(45,212,191,.6)}
+  .btn-primary{background:linear-gradient(135deg,var(--teal-deep),#0f766e);border-color:transparent;color:#ecfdf9;box-shadow:0 10px 26px rgba(13,148,136,.35)}
+  .btn-gold{border-color:rgba(201,162,39,.55);color:var(--gold-soft)}
+  .btn svg{width:17px;height:17px;flex:none}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 30px;text-align:center;position:relative}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;padding:6px 16px;border-radius:999px;
+    border:1px solid rgba(201,162,39,.4);color:var(--gold-soft);font-size:.86rem;font-weight:600;
+    background:rgba(201,162,39,.07);
+  }
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(45,212,191,.6);animation:pulse-dot 2s infinite}
+  @keyframes pulse-dot{0%{box-shadow:0 0 0 0 rgba(45,212,191,.55)}70%{box-shadow:0 0 0 9px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+  h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700;line-height:1.25;margin:22px 0 6px}
+  h1 .accent{background:linear-gradient(90deg,var(--teal),#5eead4 55%,var(--gold-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{max-width:760px;margin:14px auto 0;color:var(--muted);font-size:1.13rem}
+  .pulse-line{max-width:860px;margin:30px auto 6px;opacity:.95}
+  .pulse-line path{
+    stroke:var(--teal);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 3.2s ease forwards;
+    filter:drop-shadow(0 0 8px rgba(45,212,191,.55));
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .hero-cta .btn{padding:13px 26px;font-size:1.02rem}
+  .stack{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .chip{
+    font-family:var(--font-en);font-size:.8rem;font-weight:600;letter-spacing:.02em;
+    padding:5px 13px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.03);color:var(--muted);
+  }
+
+  /* ---------- sections ---------- */
+  section{padding:38px 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  .sec-head h2{font-size:1.55rem;font-weight:700}
+  .sec-head h2::before{content:"";display:inline-block;width:26px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--gold));margin-inline-end:12px;vertical-align:middle}
+  .sec-head span{color:var(--faint);font-size:.92rem}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{
+    background:linear-gradient(160deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .stat::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--teal),transparent)}
+  .stat .label{color:var(--muted);font-size:.92rem;font-weight:500;display:flex;align-items:center;gap:8px}
+  .stat .label svg{width:18px;height:18px;color:var(--teal)}
+  .stat .value{font-size:2.35rem;font-weight:700;line-height:1.2;font-family:var(--font-en)}
+  .stat .sub{color:var(--faint);font-size:.88rem}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal-deep),var(--teal),var(--gold-soft));transition:width 1s ease}
+
+  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .module{
+    background:linear-gradient(165deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);
+    transition:.22s;
+  }
+  .module:hover{transform:translateY(-3px);border-color:rgba(45,212,191,.45)}
+  .module .icon{
+    width:50px;height:50px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;
+    background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35);color:var(--teal);
+  }
+  .module .icon.gold{background:rgba(201,162,39,.1);border-color:rgba(201,162,39,.45);color:var(--gold-soft)}
+  .module .icon svg{width:25px;height:25px}
+  .module h3{font-size:1.14rem;font-weight:700;margin-bottom:6px}
+  .module p{color:var(--muted);font-size:.96rem}
+  .module .rule{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line);color:var(--faint);font-size:.87rem}
+  .module .rule b{color:var(--gold-soft);font-weight:600}
+
+  /* ---------- bed board ---------- */
+  .board-panel{
+    background:linear-gradient(165deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);
+  }
+  .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-bottom:16px}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .swatch{width:13px;height:13px;border-radius:4px}
+  .sw-available{background:var(--teal)} .sw-occupied{background:var(--amber)} .sw-maintenance{background:var(--slate)}
+  .beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+  .bed{
+    border-radius:var(--radius-sm);padding:12px 10px;text-align:center;border:1px solid var(--line);
+    background:rgba(255,255,255,.025);
+  }
+  .bed .code{font-family:var(--font-en);font-weight:700;font-size:.98rem;direction:ltr}
+  .bed .dept{color:var(--faint);font-size:.76rem;line-height:1.5}
+  .bed .st{font-size:.8rem;font-weight:600;margin-top:3px}
+  .bed.available{border-color:rgba(45,212,191,.5);background:rgba(45,212,191,.07)} .bed.available .st{color:var(--teal)}
+  .bed.occupied{border-color:rgba(245,181,84,.5);background:rgba(245,181,84,.07)} .bed.occupied .st{color:var(--amber)}
+  .bed.maintenance{opacity:.65} .bed.maintenance .st{color:var(--slate)}
+
+  /* ---------- accounts ---------- */
+  .table-panel{
+    background:linear-gradient(165deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+  }
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  th,td{padding:14px 18px;text-align:start;border-bottom:1px solid var(--line)}
+  th{color:var(--gold-soft);font-size:.88rem;font-weight:600;background:rgba(201,162,39,.05)}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(45,212,191,.045)}
+  td code{font-family:var(--font-en);direction:ltr;display:inline-block;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:2px 9px;border-radius:7px;font-size:.88rem}
+  .role-badge{font-size:.82rem;font-weight:600;padding:3px 11px;border-radius:999px;border:1px solid rgba(45,212,191,.4);color:var(--teal);background:rgba(45,212,191,.08)}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 44px;margin-top:26px;color:var(--faint);font-size:.93rem;text-align:center}
+  footer .gold{color:var(--gold-soft)}
+  .note{
+    max-width:860px;margin:0 auto 18px;padding:15px 20px;border-radius:var(--radius-sm);
+    border:1px solid rgba(201,162,39,.35);background:rgba(201,162,39,.06);color:var(--muted);
+  }
+
+  @media (max-width:900px){ .stats{grid-template-columns:repeat(2,1fr)} .modules{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:580px){
+    .stats,.modules{grid-template-columns:1fr}
+    .hero{padding:42px 0 18px}
+    .top-actions .btn{padding:8px 13px;font-size:.88rem}
+    .stat .value{font-size:2rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M2 12h4l2.5-6 4 12 2.5-6H22" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">نبض<small>NABDH HOSPITAL ERP</small></span>
+    </a>
+    <nav class="top-actions">
+      <a class="btn btn-gold" href="/health">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+        حالة النظام
+      </a>
+      <a class="btn btn-primary" href="/swagger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+        توثيق الـ API
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="eyebrow"><span class="dot"></span> مشروع بورتفوليو · بيانات خيالية بالكامل · جدة</span>
+    <h1>تشغيل المستشفى كاملاً<br /><span class="accent">في نظام واحد ينبض بالبيانات</span></h1>
+    <p class="lead">
+      «نبض» منصة ERP متخصصة للمستشفيات والعيادات: رحلة المريض من التسجيل والموعد
+      إلى التنويم والوصفة والمختبر والفاتورة والتأمين — بصلاحيات دقيقة لكل دور،
+      ولوحة أسرّة فورية، وسجل تدقيق يوثّق كل وصول لملف مريض.
+    </p>
+    <svg class="pulse-line" viewBox="0 0 860 90" aria-hidden="true">
+      <path d="M0 45 H210 l18-26 26 52 20-38 12 12 H430 l18-26 26 52 20-38 12 12 H650 l18-26 26 52 20-38 12 12 H860" />
+    </svg>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="/swagger">استكشف الـ API في Swagger</a>
+      <a class="btn" href="#bed-board">لوحة الأسرّة المباشرة</a>
+      <a class="btn btn-gold" href="#demo-accounts">حسابات التجربة</a>
+    </div>
+    <div class="stack" dir="ltr">
+      <span class="chip">C#</span><span class="chip">ASP.NET Core</span><span class="chip">Clean Architecture</span>
+      <span class="chip">EF Core</span><span class="chip">JWT</span><span class="chip">SignalR</span>
+      <span class="chip">SQLite</span><span class="chip">xUnit</span><span class="chip">Docker</span>
+    </div>
+  </section>
+
+  <section aria-label="مؤشرات المستشفى">
+    <div class="sec-head">
+      <h2>نبض المستشفى الآن</h2>
+      <span id="live-note">أرقام حية من قاعدة البيانات التجريبية</span>
+    </div>
+    <div class="stats">
+      <article class="stat">
+        <div class="label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 21v-3m18 3v-3M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg>
+          إشغال الأسرّة
+        </div>
+        <div class="value"><span id="st-occupancy">—</span><small style="font-size:1.1rem;color:var(--muted)">%</small></div>
+        <div class="sub"><span id="st-occupied">—</span> سرير مشغول من <span id="st-beds">—</span></div>
+        <div class="bar"><i id="occupancy-bar"></i></div>
+      </article>
+      <article class="stat">
+        <div class="label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2 21h20M12 7v6M9 10h6"/></svg>
+          الأقسام الطبية
+        </div>
+        <div class="value" id="st-departments">—</div>
+        <div class="sub">باطنية · جراحة · أطفال · طوارئ</div>
+      </article>
+      <article class="stat">
+        <div class="label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          الأطباء
+        </div>
+        <div class="value" id="st-doctors">—</div>
+        <div class="sub">بتخصصات وأقسام موزعة</div>
+      </article>
+      <article class="stat">
+        <div class="label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+          المرضى المسجلون
+        </div>
+        <div class="value" id="st-patients">—</div>
+        <div class="sub">ملفات طبية خيالية للعرض</div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-label="وحدات النظام">
+    <div class="sec-head">
+      <h2>وحدات النظام</h2>
+      <span>كل وحدة بقواعد عمل حقيقية، لا مجرد شاشات إدخال</span>
+    </div>
+    <div class="modules">
+      <article class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg></div>
+        <h3>التنويم والأسرّة</h3>
+        <p>دخول وخروج ونقل بين الأقسام، مع لوحة أسرّة فورية عبر SignalR ونسبة إشغال لكل قسم.</p>
+        <p class="rule"><b>قاعدة العمل:</b> لا مريضان على سرير واحد، ولا تنويم مزدوج لنفس المريض — تُفرض في الكود وقاعدة البيانات معاً.</p>
+      </article>
+      <article class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10.5 3.5 10 10a4.95 4.95 0 0 1-7 7l-10-10a4.95 4.95 0 0 1 7-7Z"/><path d="m8.5 8.5 7 7"/></svg></div>
+        <h3>الصيدلية والمخزون</h3>
+        <p>أدوية ودفعات بتواريخ انتهاء، وصرف وصفات بترتيب الأقرب انتهاءً أولاً (FEFO)، وتنبيهات نقص وقرب انتهاء.</p>
+        <p class="rule"><b>قاعدة العمل:</b> تُفحص الوصفة كاملة قبل الصرف، فلا تُصرف نصف وصفة عند نقص المخزون.</p>
+      </article>
+      <article class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 8V2M8.5 2h7M7 15h10"/></svg></div>
+        <h3>المختبر</h3>
+        <p>كتالوج فحوصات بمديات مرجعية، طلبات من الأطباء، ونتائج تُقيَّم تلقائياً مقابل المدى المرجعي.</p>
+        <p class="rule"><b>قاعدة العمل:</b> النتيجة الحرجة تولّد تنبيهاً فورياً للطبيب الطالب.</p>
+      </article>
+      <article class="module">
+        <div class="icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
+        <h3>الفوترة والتأمين</h3>
+        <p>فواتير من خدمات وأدوية وفحوصات وأيام تنويم، مع تقسيم تلقائي للمبلغ بين المريض وشركة التأمين.</p>
+        <p class="rule"><b>قاعدة العمل:</b> مبلغ التحمّل أولاً، ثم نسبة التغطية، وبحد أقصى هو المتبقي من السقف السنوي.</p>
+      </article>
+      <article class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/></svg></div>
+        <h3>الصلاحيات وسجل التدقيق</h3>
+        <p>ستة أدوار بسياسات دقيقة: طبيب، تمريض، استقبال، صيدلي، مختبر، ومدير نظام — بمصادقة JWT.</p>
+        <p class="rule"><b>قاعدة العمل:</b> كل وصول لملف مريض يُسجَّل: مَن، ومتى، وماذا فعل.</p>
+      </article>
+      <article class="module">
+        <div class="icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h3>التقارير</h3>
+        <p>إشغال الأسرّة حسب القسم، الإيرادات مقسمة بين التأمين والمرضى، والطلبات المعلّقة في الصيدلية والمختبر.</p>
+        <p class="rule"><b>قاعدة العمل:</b> تقارير مجمّعة من نفس بيانات التشغيل، لا جداول منفصلة.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="bed-board" aria-label="لوحة الأسرّة">
+    <div class="sec-head">
+      <h2>لوحة الأسرّة المباشرة</h2>
+      <span>حالة كل سرير الآن — دون أي بيانات تعريفية للمرضى</span>
+    </div>
+    <div class="board-panel">
+      <div class="legend">
+        <span><i class="swatch sw-available"></i> متاح</span>
+        <span><i class="swatch sw-occupied"></i> مشغول</span>
+        <span><i class="swatch sw-maintenance"></i> صيانة</span>
+      </div>
+      <div class="beds" id="beds"><p style="color:var(--muted)">جارٍ تحميل حالة الأسرّة…</p></div>
+    </div>
+  </section>
+
+  <section id="demo-accounts" aria-label="حسابات التجربة">
+    <div class="sec-head">
+      <h2>حسابات التجربة</h2>
+      <span>سجّل الدخول من <span class="en">POST /api/auth/login</span> ثم استخدم التوكن في Swagger</span>
+    </div>
+    <div class="table-panel"><div class="table-scroll">
+      <table>
+        <thead><tr><th>الدور</th><th>البريد الإلكتروني</th><th>كلمة المرور</th><th>أبرز الصلاحيات</th></tr></thead>
+        <tbody>
+          <tr><td><span class="role-badge">مدير النظام</span></td><td><code>admin@nabdh.demo</code></td><td><code>Admin@123</code></td><td>كل شيء + سجل التدقيق والتقارير</td></tr>
+          <tr><td><span class="role-badge">الاستقبال</span></td><td><code>reception@nabdh.demo</code></td><td><code>Reception@123</code></td><td>تسجيل مرضى، مواعيد، تنويم، فوترة</td></tr>
+          <tr><td><span class="role-badge">الطبيب</span></td><td><code>doctor@nabdh.demo</code></td><td><code>Doctor@123</code></td><td>زيارات وتشخيص، وصفات، طلبات مختبر</td></tr>
+          <tr><td><span class="role-badge">التمريض</span></td><td><code>nurse@nabdh.demo</code></td><td><code>Nurse@123</code></td><td>متابعة المنوّمين والملفات السريرية</td></tr>
+          <tr><td><span class="role-badge">الصيدلي</span></td><td><code>pharmacist@nabdh.demo</code></td><td><code>Pharma@123</code></td><td>صرف الوصفات وإدارة مخزون الأدوية</td></tr>
+          <tr><td><span class="role-badge">المختبر</span></td><td><code>lab@nabdh.demo</code></td><td><code>Lab@123</code></td><td>إدخال نتائج الفحوصات</td></tr>
+        </tbody>
+      </table>
+    </div></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="note">
+      مشروع بورتفوليو تعليمي: المستشفى والمرضى والأطباء وشركات التأمين وكل البيانات
+      <b>خيالية بالكامل</b>، ولا يدّعي النظام أي امتثال تنظيمي صحي ولا يُستخدم لأي قرار طبي حقيقي.
+    </p>
+    <p>نبض <span class="gold">—</span> <span class="en">Nabdh Hospital ERP</span> · بُني بـ <span class="en">C# / ASP.NET Core</span> بمعمارية نظيفة واختبارات آلية</p>
+  </div>
+</footer>
+
+<script>
+  const statusAr = { Available: "متاح", Occupied: "مشغول", Maintenance: "صيانة" };
+  const statusClass = { Available: "available", Occupied: "occupied", Maintenance: "maintenance" };
+
+  async function loadSummary() {
+    try {
+      const res = await fetch("/api/public/summary");
+      if (!res.ok) throw new Error(res.status);
+      const d = await res.json();
+      document.getElementById("st-occupancy").textContent = d.occupancyPercent;
+      document.getElementById("st-occupied").textContent = d.occupiedBeds;
+      document.getElementById("st-beds").textContent = d.totalBeds;
+      document.getElementById("st-departments").textContent = d.departments;
+      document.getElementById("st-doctors").textContent = d.doctors;
+      document.getElementById("st-patients").textContent = d.patients;
+      requestAnimationFrame(() =>
+        document.getElementById("occupancy-bar").style.width = d.occupancyPercent + "%");
+      document.getElementById("beds").innerHTML = d.bedBoard.map(b => `
+        <div class="bed ${statusClass[b.status] || ""}">
+          <div class="code">${b.code}</div>
+          <div class="dept">${b.department}</div>
+          <div class="st">${statusAr[b.status] || b.status}</div>
+        </div>`).join("");
+    } catch (e) {
+      document.getElementById("live-note").textContent = "تعذر جلب الأرقام الحية — تأكد أن الـ API يعمل";
+      document.getElementById("beds").innerHTML =
+        '<p style="color:var(--muted)">تعذر تحميل لوحة الأسرّة حالياً.</p>';
+    }
+  }
+  loadSummary();
+</script>
+</body>
+</html>

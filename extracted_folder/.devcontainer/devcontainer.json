@@ -1,0 +1,1 @@
+{"forwardPorts":[5080],"image":"mcr.microsoft.com/devcontainers/dotnet:10.0","name":"Nabdh Hospital ERP (.NET 10)","portsAttributes":{"5080":{"label":"Nabdh API + landing page"}},"postCreateCommand":"dotnet restore Nabdh.sln"}

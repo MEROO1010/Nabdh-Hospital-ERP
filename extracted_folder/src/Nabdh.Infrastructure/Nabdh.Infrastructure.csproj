@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nabdh.Application\Nabdh.Application.csproj" />
+    <ProjectReference Include="..\Nabdh.Domain\Nabdh.Domain.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.*" />
+    <!-- Direct reference to pull the patched transitive dependency (NU1903). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.*" />
+  </ItemGroup>
+</Project>

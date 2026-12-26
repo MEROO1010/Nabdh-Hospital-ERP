@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports:
+      - "5080:5080"
+    environment:
+      # SQLite file inside the container (demo). For PostgreSQL/SQL Server,
+      # see "Switching the database provider" in README.md.
+      - ConnectionStrings__Default=Data Source=/app/data/nabdh.db
+    volumes:
+      - nabdh-data:/app/data
+
+volumes:
+  nabdh-data:
